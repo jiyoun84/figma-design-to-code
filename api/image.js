@@ -1,6 +1,6 @@
 // Vercel 서버리스 함수 - Figma 노드 이미지 URL 가져오기
 
-export default async function handler(req, res) {
+module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Figma-Token');
@@ -27,9 +27,8 @@ export default async function handler(req, res) {
         );
 
         if (!response.ok) {
-            const errorText = await response.text();
             return res.status(response.status).json({
-                error: `이미지 가져오기 실패: ${errorText}`
+                error: `이미지 가져오기 실패 (${response.status})`
             });
         }
 
@@ -37,6 +36,9 @@ export default async function handler(req, res) {
         return res.status(200).json(data);
 
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        console.error('Server error:', error);
+        return res.status(500).json({ 
+            error: '서버 오류: ' + (error.message || 'Unknown error')
+        });
     }
-}
+};
