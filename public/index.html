@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design to Code - Lemon</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #FFF152;
+            --primary-text: #171717;
+            --bg-main: #0a0e17;
+            --bg-card: #151921;
+            --bg-hover: #1c212b;
+            --bg-active: #232936;
+            --border: #2a2f3a;
+            --border-strong: #3a4150;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #3b82f6;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: 100vh;
+        }
+
+        /* ============ Sidebar ============ */
+        .sidebar {
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background-image: url('data:image/jpeg;base64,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');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .logo-text {
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .figma-input-wrap {
+            position: relative;
+        }
+
+        .figma-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+        }
+
+        .figma-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .load-btn {
+            flex: 1;
+            padding: 9px;
+            background: var(--primary);
+            border: none;
+            border-radius: 6px;
+            color: var(--primary-text);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .load-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 241, 82, 0.3);
+        }
+
+        .icon-btn {
+            width: 36px;
+            padding: 9px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .icon-btn svg { width: 14px; height: 14px; }
+
+        /* ============ Categories ============ */
+        .categories-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 0;
+        }
+
+        .categories-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            margin-bottom: 8px;
+        }
+
+        .categories-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .add-category-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            padding: 0 6px;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+
+        .add-category-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .category {
+            margin-bottom: 4px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            padding: 6px 14px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background 0.15s;
+        }
+
+        .category-header:hover {
+            background: var(--bg-hover);
+        }
+
+        .category-toggle {
+            width: 16px;
+            font-size: 10px;
+            color: var(--text-muted);
+            transition: transform 0.15s;
+        }
+
+        .category.collapsed .category-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .category-name {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-left: 4px;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .category-name[contenteditable="true"] {
+            background: var(--bg-active);
+            outline: 1px solid var(--primary);
+            color: var(--text-primary);
+        }
+
+        .category-count {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-main);
+            padding: 1px 6px;
+            border-radius: 8px;
+            margin-right: 4px;
+        }
+
+        .category-menu-btn {
+            opacity: 0;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .category-header:hover .category-menu-btn {
+            opacity: 1;
+        }
+
+        .category-menu-btn:hover {
+            background: var(--bg-active);
+            color: var(--text-primary);
+        }
+
+        .category-frames {
+            padding: 0 8px 4px 28px;
+            overflow: hidden;
+            max-height: 2000px;
+            transition: max-height 0.2s;
+        }
+
+        .category.collapsed .category-frames {
+            max-height: 0;
+            padding: 0 8px 0 28px;
+        }
+
+        .frame-item {
+            padding: 8px 12px;
+            margin-bottom: 2px;
+            background: var(--bg-main);
+            border: 1px solid transparent;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .frame-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--border);
+        }
+
+        .frame-item.active {
+            background: var(--bg-active);
+            border-color: var(--primary);
+        }
+
+        .frame-item.dragging {
+            opacity: 0.4;
+        }
+
+        .frame-icon {
+            width: 14px;
+            height: 14px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .frame-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .frame-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 1px;
+        }
+
+        .frame-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .empty-category {
+            padding: 12px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            border: 1px dashed var(--border);
+            border-radius: 5px;
+            margin: 0 4px;
+        }
+
+        .empty-category.drag-over {
+            border-color: var(--primary);
+            background: rgba(255, 241, 82, 0.05);
+            color: var(--text-primary);
+        }
+
+        .category-frames.drag-over .empty-category {
+            border-color: var(--primary);
+        }
+
+        /* ============ Context Menu ============ */
+        .context-menu {
+            position: fixed;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 4px;
+            min-width: 160px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .context-menu.show { display: block; }
+
+        .context-menu-item {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .context-menu-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .context-menu-item.danger { color: var(--error); }
+
+        .context-menu-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+
+        /* ============ Main Content ============ */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toolbar-left {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .toolbar-left h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .figma-link-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .figma-link-btn:hover {
+            color: var(--primary);
+            background: var(--bg-hover);
+        }
+
+        .figma-link-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .toolbar-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .format-group {
+            display: flex;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .format-btn {
+            padding: 6px 12px;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .format-btn.active {
+            background: var(--primary);
+            color: var(--primary-text);
+        }
+
+        .toolbar-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border);
+        }
+
+        .action-btn {
+            padding: 7px 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-strong);
+        }
+
+        .action-btn svg { width: 13px; height: 13px; }
+
+        .action-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--primary-text);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--primary);
+            opacity: 0.9;
+        }
+
+        /* ============ Content Area ============ */
+        .content-area {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        .preview-panel, .code-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .preview-panel {
+            background: var(--bg-main);
+            border-right: 1px solid var(--border);
+        }
+
+        .code-panel {
+            background: #0d1117;
+        }
+
+        .panel-header {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 44px;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .preview-tabs, .code-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .preview-tab, .code-tab {
+            padding: 4px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .preview-tab.active, .code-tab.active {
+            background: var(--bg-active);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .preview-content {
+            flex: 1;
+            overflow: auto;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .preview-container {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            max-width: 100%;
+        }
+
+        .preview-iframe {
+            width: 393px;
+            height: 852px;
+            border: none;
+            display: block;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        
+        .preview-iframe::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        .preview-image {
+            display: block;
+            max-width: 393px;
+        }
+
+        /* ============ Code Editor ============ */
+        .code-editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .code-editor-toolbar {
+            padding: 8px 16px;
+            background: #161b22;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .code-info {
+            display: flex;
+            gap: 12px;
+            color: #8b949e;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .code-info-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .code-action-btn {
+            background: none;
+            border: 1px solid transparent;
+            color: #8b949e;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .code-action-btn:hover {
+            background: #21262d;
+            border-color: #30363d;
+            color: #c9d1d9;
+        }
+
+        .code-action-btn svg { width: 12px; height: 12px; }
+
+        .code-action-btn.active {
+            background: #21262d;
+            color: var(--primary);
+        }
+
+        .code-files {
+            display: flex;
+            background: #0d1117;
+            border-bottom: 1px solid #30363d;
+            overflow-x: auto;
+        }
+
+        .code-file-tab {
+            padding: 8px 14px;
+            font-size: 12px;
+            color: #8b949e;
+            cursor: pointer;
+            border-right: 1px solid #30363d;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .code-file-tab.active {
+            background: #161b22;
+            color: #c9d1d9;
+            border-bottom-color: var(--primary);
+        }
+
+        .code-file-tab:hover:not(.active) {
+            background: #161b22;
+            color: #c9d1d9;
+        }
+
+        .file-icon {
+            font-size: 11px;
+        }
+
+        .code-content {
+            flex: 1;
+            display: flex;
+            overflow: auto;
+            background: #0d1117;
+            position: relative;
+        }
+
+        .line-numbers {
+            padding: 16px 12px 16px 16px;
+            background: #0d1117;
+            color: #484f58;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: right;
+            user-select: none;
+            border-right: 1px solid #21262d;
+            min-width: 40px;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+        }
+
+        .line-numbers div {
+            white-space: nowrap;
+        }
+
+        .code-content pre {
+            margin: 0;
+            flex: 1;
+            background: transparent !important;
+            padding: 16px !important;
+            overflow: visible;
+        }
+
+        .code-content code {
+            font-family: 'IBM Plex Mono', monospace !important;
+            font-size: 12px !important;
+            line-height: 1.6 !important;
+            background: transparent !important;
+        }
+
+        .code-content.wrap pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* ============ Toast ============ */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: var(--bg-active);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 13px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.2s;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--error); }
+        .toast-icon { font-size: 16px; }
+
+        /* ============ Empty State ============ */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        .empty-state-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-text {
+            font-size: 12px;
+        }
+
+        /* Drag indicator */
+        .frame-item[draggable="true"] { cursor: grab; }
+        .frame-item[draggable="true"]:active { cursor: grabbing; }
+
+        /* Drop indicator - 프레임 사이에 삽입 위치 표시 */
+        .frame-item.drop-above::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -2px;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 1px;
+            box-shadow: 0 0 8px rgba(255, 241, 82, 0.5);
+            pointer-events: none;
+        }
+
+        .frame-item.drop-below::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -2px;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 1px;
+            box-shadow: 0 0 8px rgba(255, 241, 82, 0.5);
+            pointer-events: none;
+        }
+
+        /* Frame menu button */
+        .frame-menu-btn {
+            opacity: 0;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 12px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .frame-item:hover .frame-menu-btn {
+            opacity: 1;
+        }
+
+        .frame-menu-btn:hover {
+            background: var(--bg-active);
+            color: var(--text-primary);
+        }
+
+        .frame-name[contenteditable="true"] {
+            background: var(--bg-active);
+            outline: 1px solid var(--primary);
+            color: var(--text-primary);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        /* Add frame button */
+        .add-frame-btn {
+            width: 100%;
+            padding: 8px 12px;
+            margin-top: 4px;
+            background: transparent;
+            border: 1px dashed var(--border);
+            border-radius: 5px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .add-frame-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(255, 241, 82, 0.05);
+        }
+
+        /* Demo modal */
+        .demo-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .demo-modal-backdrop.show { display: flex; }
+
+        .demo-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo-modal-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .demo-modal h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .demo-modal p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .demo-modal-info {
+            background: var(--bg-main);
+            border-left: 3px solid var(--primary);
+            padding: 12px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .demo-modal-info strong {
+            color: var(--primary);
+        }
+
+        .demo-modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .demo-modal-btn {
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--bg-main);
+            color: var(--text-primary);
+            transition: all 0.15s;
+        }
+
+        .demo-modal-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .demo-modal-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--primary-text);
+        }
+
+        /* Compare view */
+        .compare-view {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .compare-side {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .compare-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .compare-side .preview-container {
+            transform: scale(0.5);
+            transform-origin: top center;
+            margin-bottom: -420px;
+        }
+
+        /* ============ DS Badge ============ */
+        .ds-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background: rgba(255, 241, 82, 0.15);
+            border: 1px solid rgba(255, 241, 82, 0.3);
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .ds-badge::before {
+            content: '🍋';
+            font-size: 10px;
+        }
+
+        /* Dropdown menu for download */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 4px;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: none;
+        }
+
+        .dropdown-menu.show { display: block; }
+
+        .dropdown-item {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:hover { background: var(--bg-hover); }
+
+        .dropdown-item-desc {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .dropdown-wrapper { position: relative; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- ============ Sidebar ============ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon"></div>
+                    <div>
+                        <div class="logo-text">Design to Code</div>
+                        <div class="logo-subtitle">Lemon Design System</div>
+                    </div>
+                </div>
+                <div class="figma-input-wrap">
+                    <input 
+                        type="text" 
+                        class="figma-input" 
+                        id="figmaUrl"
+                        placeholder="Figma URL 붙여넣기..."
+                    >
+                </div>
+                <div class="input-actions">
+                    <button class="load-btn" id="loadBtn">불러오기</button>
+                    <button class="icon-btn" id="settingsBtn" title="토큰 설정">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="categories-container">
+                <div class="categories-header">
+                    <span class="categories-title">화면 카테고리</span>
+                    <button class="add-category-btn" id="addCategoryBtn" title="카테고리 추가">+</button>
+                </div>
+                <div id="categoriesList"></div>
+            </div>
+        </aside>
+
+        <!-- ============ Main Content ============ -->
+        <main class="main-content">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <h1>
+                        <span id="frameName">딜러 정보 입력</span>
+                        <button class="figma-link-btn" id="figmaLinkBtn" title="피그마에서 열기">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15 3 21 3 21 9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </button>
+                    </h1>
+                    <div class="toolbar-subtitle" id="frameInfo">393 × 852 • Node ID: 306:7267</div>
+                </div>
+                <div class="toolbar-right">
+                    <div class="format-group">
+                        <button class="format-btn active" data-format="react">React</button>
+                        <button class="format-btn" data-format="html">HTML</button>
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <button class="action-btn" id="copyBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        복사
+                    </button>
+                    <div class="dropdown-wrapper">
+                        <button class="action-btn primary" id="downloadBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            다운로드
+                            <span style="font-size: 9px; opacity: 0.7;">▼</span>
+                        </button>
+                        <div class="dropdown-menu" id="downloadMenu">
+                            <div class="dropdown-item" data-download="single">
+                                <span>📄</span>
+                                <div>
+                                    <div>단일 파일 (.tsx)</div>
+                                    <div class="dropdown-item-desc">컴포넌트 파일 1개</div>
+                                </div>
+                            </div>
+                            <div class="dropdown-item" data-download="zip">
+                                <span>📦</span>
+                                <div>
+                                    <div>패키지 (.zip)</div>
+                                    <div class="dropdown-item-desc">전체 파일 + 스타일</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Preview Panel -->
+                <div class="preview-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">미리보기</div>
+                        <div class="preview-tabs">
+                            <button class="preview-tab active" data-preview="rendered">코드 결과</button>
+                            <button class="preview-tab" data-preview="original">원본 피그마</button>
+                            <button class="preview-tab" data-preview="diff">비교</button>
+                        </div>
+                    </div>
+                    <div class="preview-content" id="previewContent">
+                        <!-- 렌더링은 JavaScript에서 동적 처리 -->
+                    </div>
+                </div>
+
+                <!-- Code Panel -->
+                <div class="code-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">생성된 코드</div>
+                    </div>
+                    
+                    <!-- File Tabs -->
+                    <div class="code-files" id="codeFiles"></div>
+                    
+                    <!-- Editor Toolbar -->
+                    <div class="code-editor-toolbar">
+                        <div class="code-info">
+                            <div class="code-info-item">
+                                <span>Lines:</span>
+                                <span id="lineCount">0</span>
+                            </div>
+                            <div class="code-info-item">
+                                <span>Lang:</span>
+                                <span id="langInfo">TypeScript</span>
+                            </div>
+                            
+                        </div>
+                        <div class="code-actions">
+                            <button class="code-action-btn" id="wrapToggle" title="자동 줄바꿈">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 6h18M3 12h15a3 3 0 0 1 0 6h-4l2-2m0 4l-2-2M3 18h7"/>
+                                </svg>
+                            </button>
+                            <button class="code-action-btn" id="fontSizeBtn" title="글자 크기">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="4 7 4 4 20 4 20 7"/>
+                                    <line x1="9" y1="20" x2="15" y2="20"/>
+                                    <line x1="12" y1="4" x2="12" y2="20"/>
+                                </svg>
+                                <span id="fontSizeLabel">12</span>
+                            </button>
+                            <button class="code-action-btn" id="searchBtn" title="검색 (Ctrl+F)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                            </button>
+                            <button class="code-action-btn" id="copyCodeBtn" title="복사">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Code Content -->
+                    <div class="code-content" id="codeContent">
+                        <div class="line-numbers" id="lineNumbers"></div>
+                        <pre><code id="codeBlock" class="language-typescript"></code></pre>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Token Input Modal -->
+    <div class="demo-modal-backdrop" id="tokenModal">
+        <div class="demo-modal">
+            <div class="demo-modal-icon">🔑</div>
+            <h3>Figma 토큰 입력</h3>
+            <p>처음 사용하시는군요! Figma API 토큰을 입력해주세요. 토큰은 본인 브라우저에만 저장되니 안전합니다.</p>
+            
+            <div style="margin-bottom: 16px;">
+                <input 
+                    type="password" 
+                    id="tokenInput" 
+                    placeholder="figd_xxxxxxxxxxxxxxxxxxxxxx"
+                    style="width: 100%; padding: 12px 14px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); font-family: 'IBM Plex Mono', monospace; font-size: 12px;"
+                >
+            </div>
+
+            <div class="demo-modal-info">
+                <strong>토큰 발급 방법</strong><br>
+                Figma → Settings → Security<br>
+                → Personal access tokens → Generate new token<br>
+                → "file_content:read" 권한만 체크
+            </div>
+
+            <div class="demo-modal-actions">
+                <button class="demo-modal-btn" id="tokenModalClose">취소</button>
+                <button class="demo-modal-btn primary" id="saveTokenBtn">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <!-- Category items -->
+        <div class="context-menu-items" data-type="category" style="display: none;">
+            <div class="context-menu-item" data-action="rename-category">
+                <span>✏️</span> 카테고리 이름 변경
+            </div>
+            <div class="context-menu-item" data-action="add-frame-to-category">
+                <span>📐</span> 빈 프레임 추가
+            </div>
+            <div class="context-menu-divider"></div>
+            <div class="context-menu-item danger" data-action="delete-category">
+                <span>🗑</span> 카테고리 삭제
+            </div>
+        </div>
+        <!-- Frame items -->
+        <div class="context-menu-items" data-type="frame" style="display: none;">
+            <div class="context-menu-item" data-action="rename-frame">
+                <span>✏️</span> 프레임 이름 변경
+            </div>
+            <div class="context-menu-item" data-action="duplicate-frame">
+                <span>📋</span> 프레임 복제
+            </div>
+            <div class="context-menu-item" data-action="move-up">
+                <span>⬆️</span> 위로 이동
+            </div>
+            <div class="context-menu-item" data-action="move-down">
+                <span>⬇️</span> 아래로 이동
+            </div>
+            <div class="context-menu-divider"></div>
+            <div class="context-menu-item danger" data-action="delete-frame">
+                <span>🗑</span> 프레임 삭제
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-icon"></span>
+        <span class="toast-message"></span>
+    </div>
+
+    <script>
+    // ====================== Lemon Design System Mapper ======================
+    // 레몬 디자인 시스템 매핑 정보 (압축파일에서 추출한 실제 정보)
+    const LEMON_DS = {
+        // 토큰 매핑
+        tokens: {
+            colors: {
+                '#171717': 'vars.Semantic.Text.Default.Primary',
+                '#555555': 'vars.Semantic.Text.Default.Secondary',
+                '#909090': 'vars.Semantic.Text.Default.Tertiary',
+                '#FFFFFF': 'vars.Semantic.Text.Inverse.Primary',
+                '#fff': 'vars.Semantic.Text.Inverse.Primary',
+                '#FFF152': 'vars.Semantic.Background.Brand',
+                '#F0F0F0': 'vars.Semantic.Border.Default',
+                '#E6E6E6': 'vars.Semantic.Border.Default',
+                '#65C35B': 'vars.Semantic.Status.Positive',
+                '#f5f5f5': 'vars.Neutral[50]',
+            },
+            radius: {
+                '0.625rem': 'vars.Semantic.Radius.Control',
+                '12px': 'vars.Semantic.Radius.Surface',
+                '9999px': 'vars.Semantic.Radius.Pill',
+                '999px': 'vars.Semantic.Radius.Pill',
+            }
+        },
+        // 컴포넌트 매핑
+        components: {
+            'Button': { import: '@/components/atoms/Button', variants: ['primary', 'secondary', 'ghost'], sizes: ['large', 'medium', 'small'] },
+            'TextInput': { import: '@/components/atoms/TextInput', props: ['label', 'value', 'placeholder', 'showSuccessIcon'] },
+            'Toast': { import: '@/components/atoms/Toast', props: ['message'] },
+            'Badge': { import: '@/components/atoms/Badge' },
+            'Checkbox': { import: '@/components/atoms/Checkbox' },
+            'SearchInput': { import: '@/components/atoms/SearchInput' },
+            'Header': { import: '@/components/organisms/Header', props: ['title', 'showBack'] },
+            'BottomSheet': { import: '@/components/organisms/BottomSheet' },
+        },
+        // 아이콘 매핑
+        icons: {
+            'check': 'Check',
+            'camera': 'Camera',
+            'arrow-left': 'ArrowLeft',
+            'plus': 'Plus',
+            'x': 'X',
+            'close': 'X',
+        }
+    };
+
+    // ====================== Sample Data ======================
+    let categories = [
+        {
+            id: 'cat-1',
+            name: '딜러 등록',
+            collapsed: false,
+            frames: [
+                { id: '306:7267', name: '딜러 정보 입력', width: 393, height: 852, fileKey: 'YK7muhkvSAHPHDals0ZPvX' },
+                { id: '306:7268', name: '사진 업로드', width: 393, height: 852, fileKey: 'YK7muhkvSAHPHDals0ZPvX' },
+                { id: '306:7269', name: '약관 동의', width: 393, height: 852, fileKey: 'YK7muhkvSAHPHDals0ZPvX' },
+            ]
+        },
+        {
+            id: 'cat-2',
+            name: '차량 등록',
+            collapsed: false,
+            frames: [
+                { id: '9254:13249', name: '차량 번호 입력', width: 375, height: 812, fileKey: 'EjhkysbomAB3zvfeUoNohY' },
+                { id: '9254:13250', name: '차량 사진 등록', width: 375, height: 812, fileKey: 'EjhkysbomAB3zvfeUoNohY' },
+            ]
+        },
+        {
+            id: 'cat-3',
+            name: '서비스 신청',
+            collapsed: true,
+            frames: [
+                { id: '9254:13251', name: '서비스 선택', width: 375, height: 812, fileKey: 'EjhkysbomAB3zvfeUoNohY' },
+                { id: '9254:13252', name: '결제 정보', width: 375, height: 812, fileKey: 'EjhkysbomAB3zvfeUoNohY' },
+            ]
+        }
+    ];
+
+    let currentFrame = categories[0].frames[0];
+    let currentFormat = 'react';
+    let currentFile = 'component';
+    let fontSize = 12;
+    let wrapEnabled = false;
+    let draggedFrame = null;
+    let contextTarget = null;
+
+    // ====================== Render Categories ======================
+    function renderCategories() {
+        const container = document.getElementById('categoriesList');
+        container.innerHTML = categories.map(cat => `
+            <div class="category ${cat.collapsed ? 'collapsed' : ''}" data-category-id="${cat.id}">
+                <div class="category-header">
+                    <span class="category-toggle">▼</span>
+                    <span class="category-name" data-category-id="${cat.id}">${cat.name}</span>
+                    <span class="category-count">${cat.frames.length}</span>
+                    <button class="category-menu-btn" data-category-id="${cat.id}">⋯</button>
+                </div>
+                <div class="category-frames" data-category-id="${cat.id}">
+                    ${cat.frames.length === 0 
+                        ? '<div class="empty-category">프레임을 여기로 드래그하세요</div>'
+                        : cat.frames.map(f => `
+                            <div class="frame-item ${f.id === currentFrame.id ? 'active' : ''}" 
+                                 data-frame-id="${f.id}" 
+                                 data-category-id="${cat.id}"
+                                 draggable="true">
+                                <svg class="frame-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                </svg>
+                                <div class="frame-info">
+                                    <div class="frame-name" data-frame-id="${f.id}" data-category-id="${cat.id}">${f.name}</div>
+                                    <div class="frame-meta">${f.width} × ${f.height}</div>
+                                </div>
+                                <button class="frame-menu-btn" data-frame-id="${f.id}" data-category-id="${cat.id}" title="옵션">⋯</button>
+                            </div>
+                        `).join('')
+                    }
+                    <button class="add-frame-btn" data-category-id="${cat.id}">+ 프레임 추가</button>
+                </div>
+            </div>
+        `).join('');
+
+        attachCategoryEvents();
+    }
+
+    function attachCategoryEvents() {
+        // 드롭 인디케이터 정리 헬퍼
+        window.clearDropIndicators = function() {
+            document.querySelectorAll('.frame-item').forEach(el => {
+                el.classList.remove('drop-above', 'drop-below');
+            });
+            document.querySelectorAll('.category-frames').forEach(el => {
+                el.classList.remove('drag-over');
+            });
+        };
+
+        // Toggle category
+        document.querySelectorAll('.category-header').forEach(header => {
+            header.addEventListener('click', (e) => {
+                if (e.target.classList.contains('category-name') && e.target.contentEditable === 'true') return;
+                if (e.target.classList.contains('category-menu-btn')) return;
+                
+                const cat = header.parentElement;
+                const id = cat.dataset.categoryId;
+                const data = categories.find(c => c.id === id);
+                data.collapsed = !data.collapsed;
+                cat.classList.toggle('collapsed');
+            });
+        });
+
+        // Frame click
+        document.querySelectorAll('.frame-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const frameId = item.dataset.frameId;
+                const catId = item.dataset.categoryId;
+                const cat = categories.find(c => c.id === catId);
+                const frame = cat.frames.find(f => f.id === frameId);
+                if (frame) selectFrame(frame);
+            });
+
+            // Drag start
+            item.addEventListener('dragstart', (e) => {
+                draggedFrame = {
+                    frameId: item.dataset.frameId,
+                    categoryId: item.dataset.categoryId
+                };
+                item.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            item.addEventListener('dragend', () => {
+                item.classList.remove('dragging');
+                clearDropIndicators();
+            });
+
+            // Drag over - 다른 프레임 위에서 위치 표시
+            item.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                e.dataTransfer.dropEffect = 'move';
+                
+                if (!draggedFrame) return;
+                if (draggedFrame.frameId === item.dataset.frameId) return;
+                
+                clearDropIndicators();
+                
+                // 마우스 위치로 위/아래 판단
+                const rect = item.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                
+                if (e.clientY < midY) {
+                    item.classList.add('drop-above');
+                } else {
+                    item.classList.add('drop-below');
+                }
+            });
+
+            item.addEventListener('dragleave', (e) => {
+                // 자식 요소로 이동한 게 아닌 진짜 leave일 때만
+                if (!item.contains(e.relatedTarget)) {
+                    item.classList.remove('drop-above', 'drop-below');
+                }
+            });
+
+            // Drop on a specific frame
+            item.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                if (!draggedFrame) return;
+                if (draggedFrame.frameId === item.dataset.frameId) {
+                    clearDropIndicators();
+                    return;
+                }
+                
+                const targetFrameId = item.dataset.frameId;
+                const targetCatId = item.dataset.categoryId;
+                
+                const sourceCat = categories.find(c => c.id === draggedFrame.categoryId);
+                const targetCat = categories.find(c => c.id === targetCatId);
+                
+                if (!sourceCat || !targetCat) return;
+                
+                // 위치 판단
+                const rect = item.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                const insertBefore = e.clientY < midY;
+                
+                // 소스에서 제거
+                const sourceIdx = sourceCat.frames.findIndex(f => f.id === draggedFrame.frameId);
+                const [movedFrame] = sourceCat.frames.splice(sourceIdx, 1);
+                
+                // 타겟에 삽입
+                let targetIdx = targetCat.frames.findIndex(f => f.id === targetFrameId);
+                if (!insertBefore) targetIdx += 1;
+                targetCat.frames.splice(targetIdx, 0, movedFrame);
+                
+                clearDropIndicators();
+                draggedFrame = null;
+                renderCategories();
+                
+                if (sourceCat.id === targetCat.id) {
+                    showToast('순서를 변경했어요', 'success');
+                } else {
+                    showToast(`"${targetCat.name}" 카테고리로 이동했어요`, 'success');
+                }
+            });
+        });
+
+        // Drop zones (카테고리 빈 공간에 떨구기 - 맨 아래로)
+        document.querySelectorAll('.category-frames').forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!draggedFrame) return;
+                
+                // 직접적인 빈 영역에 hover일 때만 (프레임 위가 아닐 때)
+                if (e.target === zone || e.target.classList.contains('empty-category') || e.target.classList.contains('add-frame-btn')) {
+                    zone.classList.add('drag-over');
+                }
+            });
+
+            zone.addEventListener('dragleave', (e) => {
+                if (!zone.contains(e.relatedTarget)) {
+                    zone.classList.remove('drag-over');
+                }
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                
+                if (!draggedFrame) return;
+                
+                // 프레임 아이템 위에서의 drop은 위에서 이미 처리했으므로 무시
+                if (e.target.closest('.frame-item')) return;
+
+                const targetCatId = zone.dataset.categoryId;
+                const sourceCat = categories.find(c => c.id === draggedFrame.categoryId);
+                const targetCat = categories.find(c => c.id === targetCatId);
+
+                if (!sourceCat || !targetCat) return;
+                if (sourceCat.id === targetCat.id) return; // 같은 카테고리에서 빈 공간 drop은 무시
+
+                const frameIdx = sourceCat.frames.findIndex(f => f.id === draggedFrame.frameId);
+                const [frame] = sourceCat.frames.splice(frameIdx, 1);
+                targetCat.frames.push(frame);
+                
+                draggedFrame = null;
+                renderCategories();
+                showToast(`"${targetCat.name}" 카테고리로 이동했어요`, 'success');
+            });
+        });
+
+        // Category name double-click to edit
+        document.querySelectorAll('.category-name').forEach(name => {
+            name.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                makeEditable(name);
+            });
+        });
+
+        // Context menu
+        document.querySelectorAll('.category-menu-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const catId = btn.dataset.categoryId;
+                contextTarget = { type: 'category', id: catId };
+                showContextMenu(e.clientX, e.clientY, 'category');
+            });
+        });
+
+        // Frame name double-click to edit
+        document.querySelectorAll('.frame-name').forEach(name => {
+            name.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                makeFrameNameEditable(name);
+            });
+        });
+
+        // Frame menu button
+        document.querySelectorAll('.frame-menu-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const frameId = btn.dataset.frameId;
+                const catId = btn.dataset.categoryId;
+                contextTarget = { type: 'frame', frameId, categoryId: catId };
+                showContextMenu(e.clientX, e.clientY, 'frame');
+            });
+        });
+
+        // Add frame button
+        document.querySelectorAll('.add-frame-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const catId = btn.dataset.categoryId;
+                const cat = categories.find(c => c.id === catId);
+                if (cat) {
+                    const newFrame = {
+                        id: 'frame-' + Date.now(),
+                        name: '새 프레임',
+                        width: 393,
+                        height: 852,
+                        fileKey: ''
+                    };
+                    cat.frames.push(newFrame);
+                    renderCategories();
+                    showToast('프레임을 추가했어요', 'success');
+                    
+                    // 자동으로 이름 편집 모드
+                    setTimeout(() => {
+                        const nameEl = document.querySelector(`.frame-name[data-frame-id="${newFrame.id}"]`);
+                        if (nameEl) makeFrameNameEditable(nameEl);
+                    }, 50);
+                }
+            });
+        });
+    }
+
+    function makeEditable(element) {
+        element.contentEditable = 'true';
+        element.focus();
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+
+        const finishEdit = () => {
+            element.contentEditable = 'false';
+            const catId = element.dataset.categoryId;
+            const cat = categories.find(c => c.id === catId);
+            if (cat) cat.name = element.textContent.trim() || '새 카테고리';
+            element.textContent = cat.name;
+            element.removeEventListener('blur', finishEdit);
+            element.removeEventListener('keydown', handleKey);
+            showToast('카테고리 이름이 변경되었어요', 'success');
+        };
+
+        const handleKey = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                element.blur();
+            }
+        };
+
+        element.addEventListener('blur', finishEdit);
+        element.addEventListener('keydown', handleKey);
+    }
+
+    function makeFrameNameEditable(element) {
+        element.contentEditable = 'true';
+        element.focus();
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+
+        const finishEdit = () => {
+            element.contentEditable = 'false';
+            const frameId = element.dataset.frameId;
+            const catId = element.dataset.categoryId;
+            const cat = categories.find(c => c.id === catId);
+            const frame = cat?.frames.find(f => f.id === frameId);
+            if (frame) {
+                frame.name = element.textContent.trim() || '새 프레임';
+                element.textContent = frame.name;
+                
+                // 현재 선택된 프레임이면 헤더도 업데이트
+                if (currentFrame && currentFrame.id === frameId) {
+                    document.getElementById('frameName').textContent = frame.name;
+                }
+            }
+            element.removeEventListener('blur', finishEdit);
+            element.removeEventListener('keydown', handleKey);
+            showToast('프레임 이름이 변경되었어요', 'success');
+        };
+
+        const handleKey = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                element.blur();
+            }
+            if (e.key === 'Escape') {
+                element.blur();
+            }
+        };
+
+        element.addEventListener('blur', finishEdit);
+        element.addEventListener('keydown', handleKey);
+    }
+
+    function showContextMenu(x, y, type) {
+        const menu = document.getElementById('contextMenu');
+        menu.querySelectorAll('.context-menu-items').forEach(items => {
+            items.style.display = items.dataset.type === type ? 'block' : 'none';
+        });
+        menu.style.left = x + 'px';
+        menu.style.top = y + 'px';
+        menu.classList.add('show');
+    }
+
+    function hideContextMenu() {
+        document.getElementById('contextMenu').classList.remove('show');
+    }
+
+    document.addEventListener('click', hideContextMenu);
+
+    document.querySelectorAll('.context-menu-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const action = item.dataset.action;
+            
+            if (!contextTarget) return;
+
+            // 카테고리 액션
+            if (contextTarget.type === 'category') {
+                const cat = categories.find(c => c.id === contextTarget.id);
+                if (!cat) return;
+
+                if (action === 'rename-category') {
+                    const nameEl = document.querySelector(`.category-name[data-category-id="${contextTarget.id}"]`);
+                    if (nameEl) makeEditable(nameEl);
+                } else if (action === 'delete-category') {
+                    if (cat.frames.length > 0) {
+                        if (!confirm(`"${cat.name}"을(를) 삭제하시겠어요? 프레임 ${cat.frames.length}개도 함께 삭제됩니다.`)) return;
+                    }
+                    categories = categories.filter(c => c.id !== contextTarget.id);
+                    if (cat.frames.find(f => f.id === currentFrame?.id)) {
+                        currentFrame = categories[0]?.frames[0];
+                        if (currentFrame) selectFrame(currentFrame);
+                    }
+                    renderCategories();
+                    showToast('카테고리를 삭제했어요', 'success');
+                } else if (action === 'add-frame-to-category') {
+                    const newFrame = {
+                        id: 'frame-' + Date.now(),
+                        name: '새 프레임',
+                        width: 393,
+                        height: 852,
+                        fileKey: ''
+                    };
+                    cat.frames.push(newFrame);
+                    cat.collapsed = false;
+                    renderCategories();
+                    showToast('프레임을 추가했어요', 'success');
+                    setTimeout(() => {
+                        const nameEl = document.querySelector(`.frame-name[data-frame-id="${newFrame.id}"]`);
+                        if (nameEl) makeFrameNameEditable(nameEl);
+                    }, 50);
+                }
+            }
+            
+            // 프레임 액션
+            else if (contextTarget.type === 'frame') {
+                const cat = categories.find(c => c.id === contextTarget.categoryId);
+                if (!cat) return;
+                const frameIdx = cat.frames.findIndex(f => f.id === contextTarget.frameId);
+                if (frameIdx === -1) return;
+                const frame = cat.frames[frameIdx];
+
+                if (action === 'rename-frame') {
+                    const nameEl = document.querySelector(`.frame-name[data-frame-id="${contextTarget.frameId}"]`);
+                    if (nameEl) makeFrameNameEditable(nameEl);
+                } else if (action === 'duplicate-frame') {
+                    const newFrame = {
+                        ...frame,
+                        id: 'frame-' + Date.now(),
+                        name: frame.name + ' 복사본'
+                    };
+                    cat.frames.splice(frameIdx + 1, 0, newFrame);
+                    renderCategories();
+                    showToast('프레임을 복제했어요', 'success');
+                } else if (action === 'move-up') {
+                    if (frameIdx > 0) {
+                        [cat.frames[frameIdx], cat.frames[frameIdx - 1]] = [cat.frames[frameIdx - 1], cat.frames[frameIdx]];
+                        renderCategories();
+                        showToast('위로 이동했어요', 'success');
+                    } else {
+                        showToast('이미 맨 위에 있어요', 'success');
+                    }
+                } else if (action === 'move-down') {
+                    if (frameIdx < cat.frames.length - 1) {
+                        [cat.frames[frameIdx], cat.frames[frameIdx + 1]] = [cat.frames[frameIdx + 1], cat.frames[frameIdx]];
+                        renderCategories();
+                        showToast('아래로 이동했어요', 'success');
+                    } else {
+                        showToast('이미 맨 아래에 있어요', 'success');
+                    }
+                } else if (action === 'delete-frame') {
+                    if (!confirm(`"${frame.name}"을(를) 삭제하시겠어요?`)) return;
+                    cat.frames.splice(frameIdx, 1);
+                    if (currentFrame?.id === frame.id) {
+                        currentFrame = categories[0]?.frames[0];
+                        if (currentFrame) selectFrame(currentFrame);
+                    }
+                    renderCategories();
+                    showToast('프레임을 삭제했어요', 'success');
+                }
+            }
+
+            hideContextMenu();
+        });
+    });
+
+    // Add category
+    document.getElementById('addCategoryBtn').addEventListener('click', () => {
+        const newCat = {
+            id: 'cat-' + Date.now(),
+            name: '새 카테고리',
+            collapsed: false,
+            frames: []
+        };
+        categories.push(newCat);
+        renderCategories();
+        
+        setTimeout(() => {
+            const nameEl = document.querySelector(`.category-name[data-category-id="${newCat.id}"]`);
+            if (nameEl) makeEditable(nameEl);
+        }, 50);
+    });
+
+    // ====================== Frame Selection ======================
+    function selectFrame(frame) {
+        currentFrame = frame;
+        document.getElementById('frameName').textContent = frame.name;
+        document.getElementById('frameInfo').textContent = `${frame.width} × ${frame.height} • Node ID: ${frame.id}`;
+        
+        document.querySelectorAll('.frame-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.frameId === frame.id);
+        });
+
+        renderPreview();
+        renderCode();
+    }
+
+    // ====================== Preview Rendering ======================
+    let currentPreviewTab = 'rendered';
+    
+    function renderPreview() {
+        const container = document.getElementById('previewContent');
+        
+        if (currentPreviewTab === 'rendered') {
+            container.innerHTML = `
+                <div class="preview-container">
+                    <iframe class="preview-iframe" id="previewIframe"></iframe>
+                </div>
+            `;
+            const iframe = document.getElementById('previewIframe');
+            iframe.srcdoc = generatePreviewHTML();
+        } 
+        else if (currentPreviewTab === 'original') {
+            // 데모용 - 실제로는 Figma API에서 이미지 가져옴
+            container.innerHTML = `
+                <div class="preview-container" style="position: relative;">
+                    <div style="background: #f5f5f5; width: 393px; min-height: 600px; padding: 40px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">🎨</div>
+                        <div style="font-size: 14px; font-weight: 600; color: #171717; margin-bottom: 8px;">원본 피그마 화면</div>
+                        <div style="font-size: 12px; color: #666; line-height: 1.6; max-width: 280px;">
+                            배포 후 실제 피그마 API와 연결되면<br>
+                            여기에 원본 디자인이 표시됩니다.
+                        </div>
+                        <div style="margin-top: 20px; padding: 8px 16px; background: #FFF152; border-radius: 999px; font-size: 12px; font-weight: 600; color: #171717; cursor: pointer;" onclick="window.open('https://www.figma.com/design/${currentFrame.fileKey}/?node-id=${currentFrame.id.replace(':', '-')}', '_blank')">
+                            🔗 피그마에서 직접 보기
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        else if (currentPreviewTab === 'diff') {
+            container.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 16px; width: 100%; align-items: center;">
+                    <div style="display: flex; gap: 16px; padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--text-secondary);">
+                        <span>👈 코드 결과</span>
+                        <span style="color: var(--border-strong);">|</span>
+                        <span>원본 피그마 👉</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 800px;">
+                        <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+                            <div style="font-size: 11px; font-weight: 600; color: var(--success); text-transform: uppercase; letter-spacing: 0.5px;">✓ 코드 결과</div>
+                            <div class="preview-container" style="transform: scale(0.7); transform-origin: top center;">
+                                <iframe class="preview-iframe" srcdoc="${generatePreviewHTML().replace(/"/g, '&quot;')}" style="height: 700px;"></iframe>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+                            <div style="font-size: 11px; font-weight: 600; color: var(--info); text-transform: uppercase; letter-spacing: 0.5px;">🎨 원본 피그마</div>
+                            <div class="preview-container" style="transform: scale(0.7); transform-origin: top center;">
+                                <div style="background: #f5f5f5; width: 393px; height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;">
+                                    <div style="font-size: 32px; margin-bottom: 12px;">🎨</div>
+                                    <div style="font-size: 13px; color: #666;">배포 후 실제 피그마 이미지<br>표시됩니다</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    function generatePreviewHTML() {
+        // 딜러 정보 입력 화면 - 레몬 디자인 시스템 토큰 정확히 반영
+        // status bar는 제외 (실제 앱에서 OS가 표시)
+        return `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* 스크롤바 숨김 - 모바일 환경 시뮬레이션 */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar { display: none; }
+body { scrollbar-width: none; -ms-overflow-style: none; }
+body::-webkit-scrollbar { display: none; }
+*::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+body { 
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; 
+  background: #ffffff;
+  color: #171717;
+}
+
+.screen { 
+  background: white; 
+  min-height: 100vh; 
+  max-width: 393px; 
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header - 56px height, padding 12px 16px */
+.header { 
+  padding: 12px 16px; 
+  height: 56px; 
+  display: flex; 
+  align-items: center; 
+  position: relative; 
+  flex-shrink: 0;
+}
+
+.back { 
+  background: none; 
+  border: none; 
+  cursor: pointer; 
+  padding: 4px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.title { 
+  position: absolute; 
+  left: 50%; 
+  transform: translateX(-50%); 
+  font-size: 17px; 
+  font-weight: 600; 
+  color: #171717;
+  line-height: 24px;
+}
+
+/* Progress Bar */
+.progress-bar { 
+  height: 2px; 
+  background: #E6E6E6; 
+  position: relative; 
+  flex-shrink: 0;
+}
+.progress-fill { 
+  position: absolute; 
+  top: 0; 
+  left: 0; 
+  height: 100%; 
+  width: 75%; 
+  background: #FFF152; 
+}
+
+/* Form - gap 24px (vars.Semantic.Spacing.lg) */
+.form { 
+  padding: 24px 20px 16px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 24px;
+}
+
+.form-group { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 2px; 
+}
+
+.label { 
+  font-size: 12px; 
+  font-weight: 500; 
+  color: #909090;
+  line-height: 16px;
+}
+
+/* Input - 52px min height, border-bottom */
+.input-wrap { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  gap: 8px; 
+  padding: 8px 0; 
+  border-bottom: 2px solid #F0F0F0; 
+  min-height: 52px; 
+}
+
+input { 
+  border: none; 
+  outline: none; 
+  font-size: 18px; 
+  color: #171717; 
+  font-weight: 400; 
+  background: transparent; 
+  flex: 1; 
+  font-family: inherit;
+  width: 100%;
+}
+
+/* Check icon - 16x16 (lucide-react 기본) */
+.check-icon-wrap {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.check-icon-wrap svg {
+  width: 16px;
+  height: 16px;
+  color: #65C35B;
+}
+
+/* Search button - Button medium size */
+.search-btn { 
+  background: #FFF152; 
+  color: #171717; 
+  border: none; 
+  padding: 9px 16px; 
+  border-radius: 999px; 
+  font-size: 14px; 
+  font-weight: 600; 
+  cursor: pointer; 
+  min-width: 75px;
+  height: 38px;
+  white-space: nowrap;
+}
+
+/* Photo section */
+.photo-section { 
+  padding: 0 20px; 
+  margin-top: 24px;
+}
+
+.photo-label { 
+  font-size: 12px; 
+  font-weight: 500; 
+  color: #909090; 
+  margin-bottom: 4px;
+  display: block;
+}
+
+.photos { 
+  display: flex; 
+  gap: 8px; 
+  flex-wrap: wrap;
+}
+
+/* Photo - 120x120, radius 12px (vars.Semantic.Radius.Surface) */
+.photo-add { 
+  width: 120px; 
+  height: 120px; 
+  border: 1px solid #E6E6E6; 
+  border-radius: 12px; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px; 
+  cursor: pointer; 
+  background: white;
+}
+
+/* Camera icon - 16x16 (icons.tsx에 정의된 사이즈) */
+.photo-add svg.camera-icon {
+  width: 16px;
+  height: 16px;
+  color: #909090;
+}
+
+.photo-add svg.plus-icon {
+  width: 16px;
+  height: 16px;
+  color: #909090;
+}
+
+.photo-item { 
+  width: 120px; 
+  height: 120px; 
+  border-radius: 12px; 
+  background: #F0F0F0; 
+  position: relative;
+}
+
+/* Delete button - 20x20, X icon 12x12 inside */
+.photo-delete { 
+  position: absolute; 
+  top: 8px; 
+  right: 8px; 
+  width: 20px; 
+  height: 20px; 
+  border-radius: 50%; 
+  background: #171717; 
+  color: white; 
+  border: none; 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  padding: 0;
+}
+
+.photo-delete svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* CTA Button - Button large */
+.cta { 
+  padding: 16px 20px 32px; 
+  background: white;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.cta-btn { 
+  width: 100%; 
+  height: 52px; 
+  background: #FFF152; 
+  color: #171717; 
+  border: none; 
+  border-radius: 999px; 
+  font-size: 16px; 
+  font-weight: 600; 
+  cursor: pointer;
+}
+
+/* 컨텐츠 영역 - 스크롤 가능하지만 스크롤바 숨김 */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+</style>
+</head>
+<body>
+<div class="screen">
+    <!-- Header (Status Bar 제외) -->
+    <div class="header">
+        <button class="back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+        <span class="title">딜러 정보 입력</span>
+    </div>
+    
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+        <div class="progress-fill"></div>
+    </div>
+    
+    <!-- Scrollable Content -->
+    <div class="content">
+        <!-- Form -->
+        <div class="form">
+            <div class="form-group">
+                <span class="label">딜러명</span>
+                <div class="input-wrap"><input value="김딜러"></div>
+            </div>
+            <div class="form-group">
+                <span class="label">소속 회사명</span>
+                <div class="input-wrap"><input value="체카모터스"></div>
+            </div>
+            <div class="form-group">
+                <span class="label">회사 연락처</span>
+                <div class="input-wrap"><input value="031-123-4567"></div>
+            </div>
+            <div class="form-group">
+                <span class="label">회사 우편번호</span>
+                <div class="input-wrap" style="border-bottom: none; padding: 0; gap: 8px;">
+                    <div class="input-wrap" style="flex: 1; padding: 8px 0;"><input value="16676"></div>
+                    <button class="search-btn">주소찾기</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="label">회사 주소</span>
+                <div class="input-wrap"><input value="경기 수원시 영통구 신원로283번길 18" readonly></div>
+            </div>
+            <div class="form-group">
+                <span class="label">상세 주소</span>
+                <div class="input-wrap"><input value="501호"></div>
+            </div>
+            <div class="form-group">
+                <span class="label">사업자등록번호</span>
+                <div class="input-wrap">
+                    <input value="123-45-67890">
+                    <span class="check-icon-wrap">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 8 7 12 13 4"/>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="label">조합명</span>
+                <div class="input-wrap"><input value="경기 매매조합"></div>
+            </div>
+        </div>
+        
+        <!-- Photo Section -->
+        <div class="photo-section">
+            <span class="photo-label">종사원증 사진</span>
+            <div class="photos">
+                <button class="photo-add">
+                    <svg class="camera-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M9.6 2.4h-3.2c-0.3 0-0.6 0.2-0.7 0.4l-0.4 0.6c-0.1 0.2-0.4 0.4-0.7 0.4h-1c-0.7 0-1.2 0.5-1.2 1.2v7.2c0 0.7 0.5 1.2 1.2 1.2h11.6c0.7 0 1.2-0.5 1.2-1.2v-7.2c0-0.7-0.5-1.2-1.2-1.2h-1c-0.3 0-0.6-0.2-0.7-0.4l-0.4-0.6c-0.1-0.2-0.4-0.4-0.7-0.4h-3.2z"/>
+                        <circle cx="8" cy="9" r="2.5"/>
+                    </svg>
+                    <svg class="plus-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M8 3v10M3 8h10"/>
+                    </svg>
+                </button>
+                <div class="photo-item">
+                    <button class="photo-delete">
+                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M3 3l6 6M9 3l-6 6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CTA -->
+    <div class="cta">
+        <button class="cta-btn">다음</button>
+    </div>
+</div>
+</body>
+</html>
+        `;
+    }
+
+    // ====================== Code Generation ======================
+    const generatedFiles = {
+        component: {
+            name: 'DealerInfoInput.tsx',
+            icon: '📄',
+            language: 'typescript',
+            content: ''
+        },
+        styles: {
+            name: 'DealerInfoInput.css.ts',
+            icon: '🎨',
+            language: 'typescript',
+            content: ''
+        },
+        index: {
+            name: 'index.ts',
+            icon: '📋',
+            language: 'typescript',
+            content: ''
+        }
+    };
+
+    function generateLemonCode() {
+        // 레몬 디자인 시스템을 적용한 실제 코드 생성
+        generatedFiles.component.content = `import * as styles from './DealerInfoInput.css';
+import { Button } from '@/components/atoms/Button';
+import { TextInput } from '@/components/atoms/TextInput';
+import { Header } from '@/components/organisms/Header';
+import { Icons } from '@/assets/icons';
+import { vars } from '@/tokens/theme.css';
+import { useState } from 'react';
+
+interface DealerFormData {
+  dealerName: string;
+  companyName: string;
+  companyContact: string;
+  postalCode: string;
+  companyAddress: string;
+  detailAddress: string;
+  businessRegNo: string;
+  associationName: string;
+}
+
+export default function DealerInfoInput() {
+  const [form, setForm] = useState<DealerFormData>({
+    dealerName: '김딜러',
+    companyName: '체카모터스',
+    companyContact: '031-123-4567',
+    postalCode: '16676',
+    companyAddress: '경기 수원시 영통구 신원로283번길 18',
+    detailAddress: '501호',
+    businessRegNo: '123-45-67890',
+    associationName: '경기 매매조합',
+  });
+
+  const [photos, setPhotos] = useState<string[]>(['photo-1']);
+
+  const updateField = (field: keyof DealerFormData) => (value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleAddressSearch = () => {
+    // 주소 검색 로직
+  };
+
+  const handleNext = () => {
+    // 다음 단계로 이동
+  };
+
+  return (
+    <div className={styles.container}>
+      <Header title="딜러 정보 입력" showBack />
+      
+      <div className={styles.progressBar}>
+        <div className={styles.progressFill} style={{ width: '75%' }} />
+      </div>
+
+      <div className={styles.form}>
+        <TextInput
+          label="딜러명"
+          value={form.dealerName}
+          onChange={(e) => updateField('dealerName')(e.target.value)}
+        />
+
+        <TextInput
+          label="소속 회사명"
+          value={form.companyName}
+          onChange={(e) => updateField('companyName')(e.target.value)}
+        />
+
+        <TextInput
+          label="회사 연락처"
+          value={form.companyContact}
+          onChange={(e) => updateField('companyContact')(e.target.value)}
+          type="tel"
+        />
+
+        <div className={styles.postalCodeRow}>
+          <TextInput
+            label="회사 우편번호"
+            value={form.postalCode}
+            readOnly
+          />
+          <Button
+            variant="primary"
+            size="medium"
+            onClick={handleAddressSearch}
+          >
+            주소찾기
+          </Button>
+        </div>
+
+        <TextInput
+          label="회사 주소"
+          value={form.companyAddress}
+          readOnly
+        />
+
+        <TextInput
+          label="상세 주소"
+          value={form.detailAddress}
+          onChange={(e) => updateField('detailAddress')(e.target.value)}
+        />
+
+        <TextInput
+          label="사업자등록번호"
+          value={form.businessRegNo}
+          onChange={(e) => updateField('businessRegNo')(e.target.value)}
+          showSuccessIcon={form.businessRegNo.length > 0}
+        />
+
+        <TextInput
+          label="조합명"
+          value={form.associationName}
+          onChange={(e) => updateField('associationName')(e.target.value)}
+        />
+      </div>
+
+      <div className={styles.photoSection}>
+        <span className={styles.photoLabel}>종사원증 사진</span>
+        <div className={styles.photoGrid}>
+          <button className={styles.photoAddBtn}>
+            <Icons.Camera />
+            <Icons.Plus />
+          </button>
+          {photos.map((photo, idx) => (
+            <div key={idx} className={styles.photoItem}>
+              <button className={styles.photoDeleteBtn}>
+                <Icons.Close />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.cta}>
+        <Button
+          variant="primary"
+          size="large"
+          fullWidth
+          onClick={handleNext}
+        >
+          다음
+        </Button>
+      </div>
+    </div>
+  );
+}`;
+
+        generatedFiles.styles.content = `import { vars } from '@/tokens/theme.css';
+import { style } from '@vanilla-extract/css';
+
+export const container = style({
+  minHeight: '100vh',
+  backgroundColor: vars.Semantic.Background.Default,
+  display: 'flex',
+  flexDirection: 'column',
+});
+
+export const progressBar = style({
+  height: '2px',
+  backgroundColor: vars.Semantic.Border.Default,
+  position: 'relative',
+});
+
+export const progressFill = style({
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  height: '100%',
+  backgroundColor: vars.Semantic.Background.Brand,
+  transition: 'width 0.3s ease',
+});
+
+export const form = style({
+  padding: '24px 20px 16px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+});
+
+export const postalCodeRow = style({
+  display: 'flex',
+  alignItems: 'flex-end',
+  gap: '8px',
+});
+
+export const photoSection = style({
+  padding: '0 20px',
+  marginTop: '24px',
+});
+
+export const photoLabel = style({
+  fontSize: '12px',
+  fontWeight: 500,
+  color: vars.Semantic.Text.Default.Tertiary,
+  marginBottom: '4px',
+  display: 'block',
+});
+
+export const photoGrid = style({
+  display: 'flex',
+  gap: '8px',
+  flexWrap: 'wrap',
+});
+
+export const photoAddBtn = style({
+  width: '120px',
+  height: '120px',
+  border: \`1px solid \${vars.Semantic.Border.Default}\`,
+  borderRadius: vars.Semantic.Radius.Surface,
+  backgroundColor: vars.Semantic.Background.Default,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '8px',
+  cursor: 'pointer',
+});
+
+export const photoItem = style({
+  width: '120px',
+  height: '120px',
+  borderRadius: vars.Semantic.Radius.Surface,
+  backgroundColor: vars.Neutral[100],
+  position: 'relative',
+});
+
+export const photoDeleteBtn = style({
+  position: 'absolute',
+  top: '8px',
+  right: '8px',
+  width: '20px',
+  height: '20px',
+  borderRadius: vars.Semantic.Radius.Pill,
+  backgroundColor: vars.Semantic.Text.Default.Primary,
+  color: vars.Semantic.Text.Inverse.Primary,
+  border: 'none',
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+});
+
+export const cta = style({
+  padding: '16px 20px 32px',
+  backgroundColor: vars.Semantic.Background.Default,
+  marginTop: 'auto',
+});`;
+
+        generatedFiles.index.content = `export { default } from './DealerInfoInput';
+export type { DealerInfoInputProps } from './DealerInfoInput';`;
+    }
+
+    function renderCode() {
+        generateLemonCode();
+        renderCodeFiles();
+        renderCurrentFile();
+    }
+
+    function renderCodeFiles() {
+        const filesContainer = document.getElementById('codeFiles');
+        filesContainer.innerHTML = Object.entries(generatedFiles).map(([key, file]) => `
+            <div class="code-file-tab ${key === currentFile ? 'active' : ''}" data-file="${key}">
+                <span class="file-icon">${file.icon}</span>
+                <span>${file.name}</span>
+            </div>
+        `).join('');
+
+        filesContainer.querySelectorAll('.code-file-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                currentFile = tab.dataset.file;
+                renderCodeFiles();
+                renderCurrentFile();
+            });
+        });
+    }
+
+    function renderCurrentFile() {
+        const file = generatedFiles[currentFile];
+        const codeBlock = document.getElementById('codeBlock');
+        const lineNumbers = document.getElementById('lineNumbers');
+        
+        codeBlock.textContent = file.content;
+        codeBlock.className = `language-${file.language}`;
+        
+        // 줄 번호
+        const lines = file.content.split('\n');
+        lineNumbers.innerHTML = lines.map((_, i) => `<div>${i + 1}</div>`).join('');
+        
+        document.getElementById('lineCount').textContent = lines.length;
+        document.getElementById('langInfo').textContent = file.language === 'typescript' ? 'TypeScript' : file.language;
+        
+        // 신택스 하이라이팅
+        if (window.hljs) {
+            delete codeBlock.dataset.highlighted;
+            hljs.highlightElement(codeBlock);
+        }
+    }
+
+    // ====================== Code Editor Controls ======================
+    document.getElementById('wrapToggle').addEventListener('click', function() {
+        wrapEnabled = !wrapEnabled;
+        document.getElementById('codeContent').classList.toggle('wrap', wrapEnabled);
+        this.classList.toggle('active', wrapEnabled);
+        showToast(wrapEnabled ? '자동 줄바꿈 ON' : '자동 줄바꿈 OFF', 'success');
+    });
+
+    document.getElementById('fontSizeBtn').addEventListener('click', function() {
+        fontSize = fontSize === 12 ? 14 : fontSize === 14 ? 16 : 12;
+        document.getElementById('codeBlock').style.fontSize = fontSize + 'px';
+        document.getElementById('lineNumbers').style.fontSize = fontSize + 'px';
+        document.getElementById('fontSizeLabel').textContent = fontSize;
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', () => {
+        showToast('검색은 Ctrl+F로 사용해보세요', 'success');
+    });
+
+    document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        copyCurrentCode();
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        copyCurrentCode();
+    });
+
+    function copyCurrentCode() {
+        const code = generatedFiles[currentFile].content;
+        navigator.clipboard.writeText(code).then(() => {
+            showToast(`${generatedFiles[currentFile].name} 복사 완료!`, 'success');
+        });
+    }
+
+    // ====================== Format Switching ======================
+    document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFormat = btn.dataset.format;
+            showToast(`${currentFormat.toUpperCase()} 형식으로 전환됨`, 'success');
+        });
+    });
+
+    // ====================== Preview Tabs ======================
+    document.querySelectorAll('.preview-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentPreviewTab = tab.dataset.preview;
+            renderPreview();
+        });
+    });
+
+    // ====================== Figma Link ======================
+    document.getElementById('figmaLinkBtn').addEventListener('click', () => {
+        if (currentFrame.fileKey) {
+            const url = `https://www.figma.com/design/${currentFrame.fileKey}/?node-id=${currentFrame.id.replace(':', '-')}`;
+            window.open(url, '_blank');
+            showToast('피그마에서 열기', 'success');
+        }
+    });
+
+    // ====================== Download ======================
+    document.getElementById('downloadBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('downloadMenu').classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+        document.getElementById('downloadMenu').classList.remove('show');
+    });
+
+    document.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const type = item.dataset.download;
+            
+            if (type === 'single') {
+                downloadSingleFile();
+            } else if (type === 'zip') {
+                await downloadZipFile();
+            }
+            
+            document.getElementById('downloadMenu').classList.remove('show');
+        });
+    });
+
+    function downloadSingleFile() {
+        const file = generatedFiles.component;
+        const blob = new Blob([file.content], { type: 'text/typescript' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('단일 파일 다운로드 완료!', 'success');
+    }
+
+    async function downloadZipFile() {
+        if (!window.JSZip) {
+            showToast('압축 라이브러리 로드 중...', 'success');
+            return;
+        }
+        
+        const zip = new JSZip();
+        const folder = zip.folder('DealerInfoInput');
+        
+        Object.values(generatedFiles).forEach(file => {
+            folder.file(file.name, file.content);
+        });
+        
+        // README 추가
+        folder.file('README.md', `# DealerInfoInput
+
+자동 생성된 컴포넌트 - 레몬 디자인 시스템 적용
+
+## 사용 방법
+
+\`\`\`tsx
+import DealerInfoInput from './DealerInfoInput';
+
+export default function Page() {
+  return <DealerInfoInput />;
+}
+\`\`\`
+
+## 의존성
+- @/components/atoms/Button
+- @/components/atoms/TextInput  
+- @/components/organisms/Header
+- @/tokens/theme.css
+- @/assets/icons
+
+## 생성 정보
+- 원본: ${currentFrame.name}
+- Figma Node: ${currentFrame.id}
+- 생성 일시: ${new Date().toLocaleString('ko-KR')}
+`);
+        
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'DealerInfoInput.zip';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('패키지 다운로드 완료!', 'success');
+    }
+
+    // ====================== Toast ======================
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.querySelector('.toast-message').textContent = message;
+        toast.querySelector('.toast-icon').textContent = type === 'success' ? '✓' : '!';
+        toast.className = `toast show ${type}`;
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ====================== Keyboard Shortcuts ======================
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'c' && document.activeElement.tagName !== 'INPUT') {
+            // Don't override default copy
+        }
+    });
+
+    // ====================== Initialize ======================
+    renderCategories();
+    renderPreview();
+    renderCode();
+    
+    // Welcome toast
+    setTimeout(() => showToast('레몬 디자인 시스템 적용됨', 'success'), 500);
+
+    // ====================== Token Management ======================
+    let figmaToken = localStorage.getItem('figma_token') || '';
+
+    function showTokenModal() {
+        document.getElementById('tokenModal').classList.add('show');
+    }
+
+    function hideTokenModal() {
+        document.getElementById('tokenModal').classList.remove('show');
+    }
+
+    // 토큰 저장
+    document.getElementById('saveTokenBtn').addEventListener('click', () => {
+        const token = document.getElementById('tokenInput').value.trim();
+        if (!token) {
+            showToast('토큰을 입력해주세요', 'error');
+            return;
+        }
+        figmaToken = token;
+        localStorage.setItem('figma_token', token);
+        hideTokenModal();
+        showToast('토큰이 저장되었어요!', 'success');
+    });
+
+    // 설정 버튼 (토큰 변경)
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+        document.getElementById('tokenInput').value = figmaToken;
+        showTokenModal();
+    });
+
+    // ====================== Figma URL Parsing ======================
+    function parseFigmaUrl(url) {
+        const fileMatch = url.match(/figma\.com\/(?:design|file)\/([a-zA-Z0-9]+)/);
+        const nodeMatch = url.match(/node-id=([0-9-:]+)/);
+        
+        if (!fileMatch) return null;
+        return {
+            fileKey: fileMatch[1],
+            nodeId: nodeMatch ? nodeMatch[1].replace('-', ':') : null
+        };
+    }
+
+    // ====================== Load Button (실제 동작!) ======================
+    document.getElementById('loadBtn').addEventListener('click', async () => {
+        const url = document.getElementById('figmaUrl').value.trim();
+        if (!url) {
+            showToast('Figma URL을 입력해주세요', 'error');
+            return;
+        }
+        
+        if (!url.includes('figma.com')) {
+            showToast('올바른 Figma URL이 아닙니다', 'error');
+            return;
+        }
+
+        // 토큰이 없으면 모달 띄우기
+        if (!figmaToken) {
+            showTokenModal();
+            return;
+        }
+
+        const parsed = parseFigmaUrl(url);
+        if (!parsed) {
+            showToast('Figma URL을 파싱할 수 없어요', 'error');
+            return;
+        }
+
+        // 로딩 표시
+        const loadBtn = document.getElementById('loadBtn');
+        const originalText = loadBtn.textContent;
+        loadBtn.disabled = true;
+        loadBtn.textContent = '불러오는 중...';
+
+        try {
+            // Figma API 호출
+            const response = await fetch(`/api/figma?fileKey=${parsed.fileKey}`, {
+                headers: { 'X-Figma-Token': figmaToken }
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                if (response.status === 403) {
+                    throw new Error('토큰이 유효하지 않거나 파일 접근 권한이 없어요');
+                } else if (response.status === 404) {
+                    throw new Error('파일을 찾을 수 없어요');
+                }
+                throw new Error(error.error || '불러오기 실패');
+            }
+
+            const data = await response.json();
+            
+            // 프레임 추출 및 카테고리에 추가
+            extractAndDisplayFrames(data, parsed.fileKey);
+            showToast('피그마 파일을 불러왔어요!', 'success');
+
+        } catch (error) {
+            console.error(error);
+            showToast(error.message, 'error');
+        } finally {
+            loadBtn.disabled = false;
+            loadBtn.textContent = originalText;
+        }
+    });
+
+    // ====================== Extract Frames from Figma Data ======================
+    function extractAndDisplayFrames(figmaData, fileKey) {
+        const frames = [];
+        
+        function traverse(node) {
+            if (!node) return;
+            
+            if (['FRAME', 'COMPONENT', 'COMPONENT_SET'].includes(node.type)) {
+                if (node.absoluteBoundingBox) {
+                    frames.push({
+                        id: node.id,
+                        name: node.name,
+                        width: Math.round(node.absoluteBoundingBox.width),
+                        height: Math.round(node.absoluteBoundingBox.height),
+                        fileKey: fileKey
+                    });
+                }
+            }
+            
+            if (node.children) {
+                node.children.forEach(traverse);
+            }
+        }
+
+        if (figmaData.document) {
+            traverse(figmaData.document);
+        }
+
+        if (frames.length === 0) {
+            showToast('프레임이 없어요', 'error');
+            return;
+        }
+
+        // 새 카테고리로 추가 (파일명 사용)
+        const newCategory = {
+            id: 'cat-' + Date.now(),
+            name: figmaData.name || '새로 불러온 파일',
+            collapsed: false,
+            frames: frames
+        };
+
+        categories.push(newCategory);
+        renderCategories();
+        
+        // 첫 프레임 자동 선택
+        if (frames.length > 0) {
+            selectFrame(frames[0]);
+        }
+    }
+
+    // ====================== Token Modal ======================
+    document.getElementById('tokenModalClose').addEventListener('click', hideTokenModal);
+    document.getElementById('tokenModal').addEventListener('click', (e) => {
+        if (e.target.id === 'tokenModal') hideTokenModal();
+    });
+
+    // Enter 키로도 불러오기
+    document.getElementById('figmaUrl').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            document.getElementById('loadBtn').click();
+        }
+    });
+    </script>
+</body>
+</html>
