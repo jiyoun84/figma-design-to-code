@@ -1,6 +1,0 @@
-{
-  "name": "design-to-code",
-  "version": "1.0.0",
-  "description": "피그마 UI를 코드로 자동 변환하는 도구 (레몬 디자인 시스템 연동)",
-  "private": true
-}
