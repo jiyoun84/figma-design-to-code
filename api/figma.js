@@ -1,7 +1,35 @@
-// Vercel 서버리스 함수 - Figma 파일 데이터 가져오기
+// Vercel 서버리스 함수 - Figma 파일 데이터 가져오기 (https 모듈 사용)
+
+const https = require('https');
+
+function figmaRequest(path, token) {
+    return new Promise((resolve, reject) => {
+        const options = {
+            hostname: 'api.figma.com',
+            path: path,
+            method: 'GET',
+            headers: {
+                'X-Figma-Token': token
+            }
+        };
+
+        const req = https.request(options, (res) => {
+            let data = '';
+            res.on('data', (chunk) => { data += chunk; });
+            res.on('end', () => {
+                resolve({
+                    statusCode: res.statusCode,
+                    data: data
+                });
+            });
+        });
+
+        req.on('error', reject);
+        req.end();
+    });
+}
 
 module.exports = async (req, res) => {
-    // CORS 헤더
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Figma-Token');
@@ -22,22 +50,19 @@ module.exports = async (req, res) => {
     }
 
     try {
-        const response = await fetch(`https://api.figma.com/v1/files/${fileKey}`, {
-            headers: { 'X-Figma-Token': token }
-        });
+        const response = await figmaRequest(`/v1/files/${fileKey}`, token);
 
-        if (!response.ok) {
-            const errorText = await response.text();
-            return res.status(response.status).json({
-                error: response.status === 403 
+        if (response.statusCode !== 200) {
+            return res.status(response.statusCode).json({
+                error: response.statusCode === 403 
                     ? '토큰이 유효하지 않거나 파일 접근 권한이 없어요'
-                    : response.status === 404
+                    : response.statusCode === 404
                     ? '파일을 찾을 수 없어요'
-                    : `Figma API 오류 (${response.status})`
+                    : `Figma API 오류 (${response.statusCode})`
             });
         }
 
-        const data = await response.json();
+        const data = JSON.parse(response.data);
         return res.status(200).json(data);
 
     } catch (error) {
