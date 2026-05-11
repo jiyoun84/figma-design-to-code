@@ -1,4 +1,33 @@
-// Vercel 서버리스 함수 - Figma 노드 이미지 URL 가져오기
+// Vercel 서버리스 함수 - Figma 노드 이미지 URL 가져오기 (https 모듈 사용)
+
+const https = require('https');
+
+function figmaRequest(path, token) {
+    return new Promise((resolve, reject) => {
+        const options = {
+            hostname: 'api.figma.com',
+            path: path,
+            method: 'GET',
+            headers: {
+                'X-Figma-Token': token
+            }
+        };
+
+        const req = https.request(options, (res) => {
+            let data = '';
+            res.on('data', (chunk) => { data += chunk; });
+            res.on('end', () => {
+                resolve({
+                    statusCode: res.statusCode,
+                    data: data
+                });
+            });
+        });
+
+        req.on('error', reject);
+        req.end();
+    });
+}
 
 module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -21,18 +50,16 @@ module.exports = async (req, res) => {
     }
 
     try {
-        const response = await fetch(
-            `https://api.figma.com/v1/images/${fileKey}?ids=${nodeId}&format=png&scale=2`,
-            { headers: { 'X-Figma-Token': token } }
-        );
+        const path = `/v1/images/${fileKey}?ids=${encodeURIComponent(nodeId)}&format=png&scale=2`;
+        const response = await figmaRequest(path, token);
 
-        if (!response.ok) {
-            return res.status(response.status).json({
-                error: `이미지 가져오기 실패 (${response.status})`
+        if (response.statusCode !== 200) {
+            return res.status(response.statusCode).json({
+                error: `이미지 가져오기 실패 (${response.statusCode})`
             });
         }
 
-        const data = await response.json();
+        const data = JSON.parse(response.data);
         return res.status(200).json(data);
 
     } catch (error) {
