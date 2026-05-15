@@ -2917,7 +2917,8 @@ export default function Page() {
 
         try {
             // Figma API 호출
-            const response = await fetch(`/api/figma?fileKey=${parsed.fileKey}`, {
+            // 초기 로드는 depth=4로 (page → frame → 1단계 nested)
+            const response = await fetch(`/api/figma?fileKey=${parsed.fileKey}&depth=4`, {
                 headers: { 'X-Figma-Token': figmaToken }
             });
 
